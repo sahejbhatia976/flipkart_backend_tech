@@ -17,49 +17,21 @@ A modern, multi-page reimagining of Flipkart built on the **MERN Stack** (MongoD
 
 ---
 
-## Real Application Screenshots
+## Real Application Preview
 
-All screenshots below were captured directly from the live running application (desktop `1440×900` viewport).
+A quick look at the live storefront and signature features (captured at `1440×900`). Explore the full multi-page experience — Diwali & seasonal themes, Hindi/`₹ INR` localization, flash sales, reviews, checkout & orders — in the live app.
 
-### Storefront, Seasonal Themes & Localization
-
-| Christmas Theme & Snowfall | Diwali — Big Billion Lights Theme |
+| Reinvented Storefront (Christmas Theme) | Animated Festive Logo Loader |
 | :---: | :---: |
-| ![Home Christmas Theme](docs/screenshots/home-christmas.png) | ![Home Diwali Theme](docs/screenshots/home-diwali.png) |
+| ![Home Christmas Theme](docs/screenshots/home-christmas.png) | ![Christmas Reindeer Sleigh Loader](docs/screenshots/christmas-loader.png) |
 
-| Animated Festive Loader | Hindi (`हिन्दी`) & `₹ INR` Localization |
+| Real-Time Group Shopping | Profile Fit Matcher |
 | :---: | :---: |
-| ![Christmas Reindeer Sleigh Loader](docs/screenshots/christmas-loader.png) | ![Hindi INR Localized Home](docs/screenshots/home-hindi-inr.png) |
+| ![Group Shopping Host](docs/screenshots/group-shopping-host.png) | ![Profile Fit Matcher](docs/screenshots/fit-matcher.png) |
 
-### Catalog, Dynamic Pricing & Reviews
-
-| Dedicated Category Page (`/category/smartphones`) | Live Flash Sale & Deals |
-| :---: | :---: |
-| ![Category Smartphones Page](docs/screenshots/category-smartphones.png) | ![Flash Sale Deals](docs/screenshots/flash-sale-deals.png) |
-
-| Product Detail & Dynamic Sale Pricing | Verified Customer Ratings & Reviews |
-| :---: | :---: |
-| ![Product Detail Dynamic Pricing](docs/screenshots/product-dynamic-pricing.png) | ![Persisted Reviews](docs/screenshots/reviews-persisted.png) |
-
-### Checkout, Orders & Footer
-
-| Checkout Portal (UPI / Card / NetBanking / COD) | Orders Portal with Tracking Timeline |
-| :---: | :---: |
-| ![Checkout Portal](docs/screenshots/checkout-upi.png) | ![Orders Portal](docs/screenshots/orders-portal.png) |
-
-| Modern Footer with Brand & Payment Logos |
+| Product Comparison Studio |
 | :---: |
-| ![Footer Logos](docs/screenshots/footer-logos.png) |
-
-### Signature Features
-
-| Real-Time Group Shopping (Host Controls) | Real-Time Group Shopping (Member Live View) |
-| :---: | :---: |
-| ![Group Shopping Host](docs/screenshots/group-shopping-host.png) | ![Group Shopping Member](docs/screenshots/group-shopping-member.png) |
-
-| Profile Fit Matcher (`/fit-matcher`) | Product Comparison Studio (`/compare`) |
-| :---: | :---: |
-| ![Profile Fit Matcher](docs/screenshots/fit-matcher.png) | ![Product Comparison Studio](docs/screenshots/compare-studio.png) |
+| ![Product Comparison Studio](docs/screenshots/compare-studio.png) |
 
 ---
 
