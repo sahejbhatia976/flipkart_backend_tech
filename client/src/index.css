@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+:root {
+  --font-display: 'Rubik', system-ui, sans-serif;
+  --font-body: 'Nunito Sans', system-ui, sans-serif;
+  --brand-success: #059669;
+
+  /* Dynamic Festival Calendar Tokens (Christmas default applied at runtime for Dec 20–28) */
+  --theme-primary: #991b1b;
+  --theme-primary-dark: #7f1d1d;
+  --theme-secondary: #1b4332;
+  --theme-accent: #d4af37;
+  --theme-accent-text: #1c1917;
+  --theme-cta: #1b4332;
+  --theme-cta-hover: #133124;
+  --theme-page-bg: #faf6ef;
+  --theme-surface-tint: #fef2f2;
+  --theme-border-tint: #fecaca;
+}
+
+html, body {
+  font-family: var(--font-body);
+  background-color: var(--theme-page-bg);
+  transition: background-color 0.45s ease, color 0.3s ease;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+}
+
+button, a, [role="button"], select {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--theme-primary);
+  outline-offset: 2px;
+}
+
+@keyframes marqueeScroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes shimmerSweep {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.festive-shimmer {
+  background-size: 200% 100%;
+  animation: shimmerSweep 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-marquee,
+  .festive-shimmer {
+    animation: none !important;
+  }
+}
