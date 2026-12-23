@@ -8,8 +8,8 @@ services:
     startCommand: npm start
     healthCheckPath: /health
     envVars:
-      - key: PORT
-        value: 8080
+      - key: NODE_ENV
+        value: production
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET

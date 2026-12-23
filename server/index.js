@@ -17,10 +17,15 @@ const { attachDynamicPricing, getActiveFestivalId, getFlashWindow } = require(".
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8080;
+const allowedOrigins = process.env.CLIENT_ORIGIN
+  ? process.env.CLIENT_ORIGIN.split(",")
+      .map((s) => s.trim().replace(/\/$/, ""))
+      .filter(Boolean)
+  : true;
 
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",") : true,
+    origin: allowedOrigins,
     credentials: true,
   })
 );
@@ -182,7 +187,7 @@ async function startServer() {
   const server = http.createServer(app);
   const io = new Server(server, {
     cors: {
-      origin: process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",") : true,
+      origin: allowedOrigins,
       credentials: true,
     },
   });
