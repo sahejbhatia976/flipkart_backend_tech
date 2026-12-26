@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { CheckCircle2, Scale, X } from 'lucide-react';
 import { StoreProvider, useStore } from './context/StoreContext';
 import { FestivalAmbience } from './components/FestivalAmbience';
@@ -32,6 +32,7 @@ function ScrollToTop() {
 
 function StorefrontShell() {
   const { user, toast, activeFestival, addToCart, showToast, loadingCatalog, loaderReplayKey } = useStore();
+  const location = useLocation();
 
   const [cartOpen, setCartOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
@@ -92,79 +93,89 @@ function StorefrontShell() {
         <CategoryShowcaseStrip />
 
         <main className="flex-1">
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <HomePage
-                  compareItems={compareItems}
-                  onToggleCompare={handleToggleCompare}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+            >
+              <Routes location={location}>
+                <Route
+                  path="/"
+                  element={
+                    <HomePage
+                      compareItems={compareItems}
+                      onToggleCompare={handleToggleCompare}
+                    />
+                  }
                 />
-              }
-            />
-            <Route
-              path="/category/:slug"
-              element={
-                <CategoryPage
-                  compareItems={compareItems}
-                  onToggleCompare={handleToggleCompare}
+                <Route
+                  path="/category/:slug"
+                  element={
+                    <CategoryPage
+                      compareItems={compareItems}
+                      onToggleCompare={handleToggleCompare}
+                    />
+                  }
                 />
-              }
-            />
-            <Route
-              path="/product/:id"
-              element={
-                <ProductDetailPage
-                  onBuyNow={handleBuyNow}
-                  onOpenAuth={() => setAuthOpen(true)}
-                  compareItems={compareItems}
-                  onToggleCompare={handleToggleCompare}
+                <Route
+                  path="/product/:id"
+                  element={
+                    <ProductDetailPage
+                      onBuyNow={handleBuyNow}
+                      onOpenAuth={() => setAuthOpen(true)}
+                      compareItems={compareItems}
+                      onToggleCompare={handleToggleCompare}
+                    />
+                  }
                 />
-              }
-            />
-            <Route
-              path="/search"
-              element={
-                <SearchPage
-                  compareItems={compareItems}
-                  onToggleCompare={handleToggleCompare}
+                <Route
+                  path="/search"
+                  element={
+                    <SearchPage
+                      compareItems={compareItems}
+                      onToggleCompare={handleToggleCompare}
+                    />
+                  }
                 />
-              }
-            />
-            <Route
-              path="/group"
-              element={
-                <GroupShoppingPage
-                  onOpenAuth={() => setAuthOpen(true)}
-                  onCheckoutGroup={(items, totalAmount) => {
-                    setCheckoutData({ items, totalAmount });
-                  }}
+                <Route
+                  path="/group"
+                  element={
+                    <GroupShoppingPage
+                      onOpenAuth={() => setAuthOpen(true)}
+                      onCheckoutGroup={(items, totalAmount) => {
+                        setCheckoutData({ items, totalAmount });
+                      }}
+                    />
+                  }
                 />
-              }
-            />
-            <Route
-              path="/group/:code"
-              element={
-                <GroupShoppingPage
-                  onOpenAuth={() => setAuthOpen(true)}
-                  onCheckoutGroup={(items, totalAmount) => {
-                    setCheckoutData({ items, totalAmount });
-                  }}
+                <Route
+                  path="/group/:code"
+                  element={
+                    <GroupShoppingPage
+                      onOpenAuth={() => setAuthOpen(true)}
+                      onCheckoutGroup={(items, totalAmount) => {
+                        setCheckoutData({ items, totalAmount });
+                      }}
+                    />
+                  }
                 />
-              }
-            />
-            <Route path="/fit-matcher" element={<ProfileFitPage />} />
-            <Route
-              path="/compare"
-              element={
-                <ComparePage
-                  compareItems={compareItems}
-                  setCompareItems={setCompareItems}
+                <Route path="/fit-matcher" element={<ProfileFitPage />} />
+                <Route
+                  path="/compare"
+                  element={
+                    <ComparePage
+                      compareItems={compareItems}
+                      setCompareItems={setCompareItems}
+                    />
+                  }
                 />
-              }
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </motion.div>
+          </AnimatePresence>
         </main>
 
         <Footer />
@@ -179,6 +190,8 @@ function StorefrontShell() {
                 key={item._id}
                 src={item.thumbnail || item.images?.[0]}
                 alt={item.title}
+                width={36}
+                height={36}
                 loading="lazy"
                 decoding="async"
                 className="w-9 h-9 rounded-full bg-white object-contain p-1 border-2 border-slate-900"

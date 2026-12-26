@@ -265,6 +265,8 @@ export function OrdersModal({ open, onClose }) {
                         <img
                           src={item.thumbnail || '/images/phones/iphone-13-pro.webp'}
                           alt={item.title}
+                          width={48}
+                          height={48}
                           loading="lazy"
                           decoding="async"
                           className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 object-contain p-1 shrink-0"

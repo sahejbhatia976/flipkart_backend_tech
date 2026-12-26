@@ -422,7 +422,10 @@ export function HomeShowcaseSections({ products, onSelectProduct }) {
                   <img
                     src={card.product.thumbnail || card.product.images?.[0]}
                     alt={card.title}
+                    width={144}
+                    height={144}
                     loading="lazy"
+                    decoding="async"
                     className="h-36 w-36 object-contain group-hover:scale-105 transition-transform duration-300"
                   />
                 )}

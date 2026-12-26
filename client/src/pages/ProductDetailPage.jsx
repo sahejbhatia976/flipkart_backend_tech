@@ -170,6 +170,8 @@ export function ProductDetailPage({ onBuyNow, onOpenAuth, compareItems, onToggle
                   <img
                     src={img}
                     alt=""
+                    width={64}
+                    height={64}
                     loading="lazy"
                     decoding="async"
                     className="w-full h-full object-contain"

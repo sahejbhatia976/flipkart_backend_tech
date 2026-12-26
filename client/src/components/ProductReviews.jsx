@@ -34,6 +34,8 @@ export function ProductReviews({ productId, fallbackRating = 4.5, onOpenAuth }) 
   const [comment, setComment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState('');
+  const [helpfulPending, setHelpfulPending] = useState({});
+  const [helpfulVoted, setHelpfulVoted] = useState({});
 
   useEffect(() => {
     let active = true;
@@ -121,6 +123,18 @@ export function ProductReviews({ productId, fallbackRating = 4.5, onOpenAuth }) 
   }
 
   async function handleHelpful(reviewId) {
+    if (helpfulPending[reviewId] || helpfulVoted[reviewId]) return;
+
+    // Optimistic UI: capture current count before updating and roll back on failure
+    const previousCount = reviews.find((r) => r._id === reviewId)?.helpfulCount || 0;
+    setReviews((prev) =>
+      prev.map((r) =>
+        r._id === reviewId ? { ...r, helpfulCount: previousCount + 1 } : r
+      )
+    );
+    setHelpfulPending((prev) => ({ ...prev, [reviewId]: true }));
+    setHelpfulVoted((prev) => ({ ...prev, [reviewId]: true }));
+
     try {
       const res = await api.markReviewHelpful(reviewId);
       const updated = res?.data;
@@ -130,10 +144,27 @@ export function ProductReviews({ productId, fallbackRating = 4.5, onOpenAuth }) 
             r._id === reviewId ? { ...r, helpfulCount: updated.helpfulCount } : r
           )
         );
-        showToast('Marked review as helpful', 'info');
       }
+      showToast('Marked review as helpful', 'info');
     } catch {
-      showToast('Could not update helpful vote', 'info');
+      // Roll back optimistic increment
+      setReviews((prev) =>
+        prev.map((r) =>
+          r._id === reviewId ? { ...r, helpfulCount: previousCount } : r
+        )
+      );
+      setHelpfulVoted((prev) => {
+        const next = { ...prev };
+        delete next[reviewId];
+        return next;
+      });
+      showToast('Could not update helpful vote — reverted', 'info');
+    } finally {
+      setHelpfulPending((prev) => {
+        const next = { ...prev };
+        delete next[reviewId];
+        return next;
+      });
     }
   }
 
@@ -423,8 +454,13 @@ export function ProductReviews({ productId, fallbackRating = 4.5, onOpenAuth }) 
 
                   <button
                     type="button"
+                    disabled={Boolean(helpfulPending[rev._id] || helpfulVoted[rev._id])}
                     onClick={() => handleHelpful(rev._id)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600 font-semibold transition-colors"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-semibold transition-colors ${
+                      helpfulVoted[rev._id]
+                        ? 'border-emerald-300 bg-emerald-50 text-emerald-700'
+                        : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-600'
+                    }`}
                   >
                     <ThumbsUp className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>

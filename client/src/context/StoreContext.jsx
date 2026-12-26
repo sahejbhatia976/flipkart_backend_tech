@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import {
   FESTIVAL_THEMES,
@@ -48,6 +48,10 @@ export function StoreProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem(TOKEN_KEY) || '');
   const [user, setUser] = useState(null);
   const [cartItems, setCartItems] = useState(() => (localStorage.getItem(TOKEN_KEY) ? [] : readGuestCart()));
+  const cartItemsRef = useRef(cartItems);
+  useEffect(() => {
+    cartItemsRef.current = cartItems;
+  }, [cartItems]);
   const [rawProducts, setRawProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [flashSlot, setFlashSlot] = useState(() => getActiveFlashWindow().slotIndex);
@@ -354,52 +358,67 @@ export function StoreProvider({ children }) {
 
   const addToCart = useCallback(async (product, quantity = 1) => {
     const productId = product._id;
-    if (token) {
-      const res = await api.addToCart(token, productId, quantity);
-      setCartItems(res?.data?.items || []);
-    } else {
-      setCartItems((prev) => {
-        const existing = prev.find((i) => i.productId === productId);
-        const next = existing
-          ? prev.map((i) =>
-              i.productId === productId ? { ...i, quantity: Math.min(99, i.quantity + quantity) } : i
-            )
-          : [...prev, { productId, quantity }];
-        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
-        return next;
-      });
-    }
+    const prevSnapshot = cartItemsRef.current;
+    const existing = prevSnapshot.find((i) => i.productId === productId);
+    const next = existing
+      ? prevSnapshot.map((i) =>
+          i.productId === productId ? { ...i, quantity: Math.min(99, i.quantity + quantity) } : i
+        )
+      : [...prevSnapshot, { productId, quantity }];
+    cartItemsRef.current = next;
+    setCartItems(next);
+    if (!token) localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
     showToast(`Added "${product.title}" to cart`);
+
+    if (token) {
+      try {
+        const res = await api.addToCart(token, productId, quantity);
+        setCartItems(res?.data?.items || []);
+      } catch (err) {
+        setCartItems(prevSnapshot);
+        showToast(err?.message || 'Could not add item — reverted', 'info');
+      }
+    }
   }, [token, showToast]);
 
   const updateCartQty = useCallback(async (productId, quantity) => {
+    const prevSnapshot = cartItemsRef.current;
+    const next =
+      quantity <= 0
+        ? prevSnapshot.filter((i) => i.productId !== productId)
+        : prevSnapshot.map((i) => (i.productId === productId ? { ...i, quantity } : i));
+    cartItemsRef.current = next;
+    setCartItems(next);
+    if (!token) localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
+
     if (token) {
-      const res = await api.updateCartItem(token, productId, quantity);
-      setCartItems(res?.data?.items || []);
-    } else {
-      setCartItems((prev) => {
-        const next =
-          quantity <= 0
-            ? prev.filter((i) => i.productId !== productId)
-            : prev.map((i) => (i.productId === productId ? { ...i, quantity } : i));
-        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
-        return next;
-      });
+      try {
+        const res = await api.updateCartItem(token, productId, quantity);
+        setCartItems(res?.data?.items || []);
+      } catch (err) {
+        setCartItems(prevSnapshot);
+        showToast(err?.message || 'Could not update quantity — reverted', 'info');
+      }
     }
-  }, [token]);
+  }, [token, showToast]);
 
   const removeFromCart = useCallback(async (productId) => {
-    if (token) {
-      const res = await api.removeCartItem(token, productId);
-      setCartItems(res?.data?.items || []);
-    } else {
-      setCartItems((prev) => {
-        const next = prev.filter((i) => i.productId !== productId);
-        localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
-        return next;
-      });
-    }
+    const prevSnapshot = cartItemsRef.current;
+    const next = prevSnapshot.filter((i) => i.productId !== productId);
+    cartItemsRef.current = next;
+    setCartItems(next);
+    if (!token) localStorage.setItem(GUEST_CART_KEY, JSON.stringify(next));
     showToast('Removed from cart', 'info');
+
+    if (token) {
+      try {
+        const res = await api.removeCartItem(token, productId);
+        setCartItems(res?.data?.items || []);
+      } catch (err) {
+        setCartItems(prevSnapshot);
+        showToast(err?.message || 'Could not remove item — reverted', 'info');
+      }
+    }
   }, [token, showToast]);
 
   const clearLocalCartAfterOrder = useCallback(() => {
