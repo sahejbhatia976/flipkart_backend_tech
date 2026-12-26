@@ -20,6 +20,9 @@ import { SearchPage } from './pages/SearchPage';
 import { GroupShoppingPage } from './pages/GroupShoppingPage';
 import { ProfileFitPage } from './pages/ProfileFitPage';
 import { ComparePage } from './pages/ComparePage';
+import { InfoPage } from './pages/InfoPage';
+import { SellerPage } from './pages/SellerPage';
+import { SupportPage } from './pages/SupportPage';
 import { getDiscountedPrice } from './lib/format';
 
 function ScrollToTop() {
@@ -172,6 +175,9 @@ function StorefrontShell() {
                     />
                   }
                 />
+                <Route path="/sell" element={<SellerPage />} />
+                <Route path="/support" element={<SupportPage />} />
+                <Route path="/info/:slug" element={<InfoPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </motion.div>

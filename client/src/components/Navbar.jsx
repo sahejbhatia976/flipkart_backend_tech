@@ -534,14 +534,13 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
             </button>
           )}
 
-          <button
-            type="button"
-            onClick={() => showToast('Seller onboarding portal opens soon', 'info')}
+          <Link
+            to="/sell"
             className="hidden xl:inline-flex h-10 px-3 rounded-lg hover:bg-slate-100 text-slate-800 text-sm font-semibold items-center gap-1.5 transition-colors"
           >
             <Store className="w-4 h-4 text-slate-700" aria-hidden="true" />
             <span>{t('becomeSeller')}</span>
-          </button>
+          </Link>
 
           {/* Profile Fit Matcher Link */}
           <Link
@@ -609,17 +608,14 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
 
             {moreOpen && (
               <div className="absolute right-0 mt-2 w-56 rounded-xl bg-white border border-slate-200 shadow-xl py-1.5 z-50 text-sm text-slate-700">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    showToast('24x7 Customer Care is ready to assist you', 'info');
-                  }}
+                <Link
+                  to="/support"
+                  onClick={() => setMoreOpen(false)}
                   className="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-3 font-medium"
                 >
                   <Headphones className="w-4 h-4 text-[var(--theme-primary)]" aria-hidden="true" />
                   <span>{t('customerCare')}</span>
-                </button>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
@@ -631,17 +627,14 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
                   <Bell className="w-4 h-4 text-[var(--theme-primary)]" aria-hidden="true" />
                   <span>{t('notifications')}</span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMoreOpen(false);
-                    showToast('Seller registration opens soon', 'info');
-                  }}
+                <Link
+                  to="/sell"
+                  onClick={() => setMoreOpen(false)}
                   className="w-full px-4 py-2.5 text-left hover:bg-slate-50 flex items-center gap-3 font-medium xl:hidden"
                 >
                   <Store className="w-4 h-4 text-[var(--theme-primary)]" aria-hidden="true" />
                   <span>{t('becomeSeller')}</span>
-                </button>
+                </Link>
                 <button
                   type="button"
                   onClick={() => {

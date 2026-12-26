@@ -38,7 +38,7 @@ A quick look at the live storefront and signature features (captured at `1440×9
 ## Core Features
 
 ### Storefront & Localization
-- **Multi-Page Architecture:** Dedicated routes for home (`/`), category listings (`/category/:slug`), product details (`/product/:id`), search (`/search`), group shopping (`/group` & `/group/:code`), fit matcher (`/fit-matcher`), and comparison (`/compare`).
+- **Complete Multi-Page Architecture:** Dedicated routes for home (`/`), category listings (`/category/:slug`), product details (`/product/:id`), debounced live search (`/search`), **Become a Seller (`/sell`)**, **24/7 Customer Support (`/support`)**, and **20 individual footer/company/policy pages (`/info/:slug`)** — zero dead links.
 - **Indian & Holiday Festival Calendar Theming:** The entire storefront automatically adapts its palette, banners, hero imagery, and subtle ambient animations based on the date (Christmas, Diwali, Holi, Republic Day, Independence Day, Navratri, etc.), plus a live theme switcher for instant previews.
 - **Animated Festive Logo Loader:** Theme-aware startup transition featuring the Flipkart mark (e.g., reindeer sleigh ride with subtle synthesized chime audio during the Christmas window) and a quick Skip option.
 - **Multi-Language & Multi-Currency Support:** Defaults to `₹ INR` with instant switching across `INR`, `USD`, `EUR`, `GBP`, and `AED`, alongside English, Hindi, Hinglish, and Spanish UI translations.
@@ -157,11 +157,11 @@ Open `http://localhost:5173` in your browser.
 
 ---
 
-## Security Practices
-- No `.env` files, database URIs, JWT secrets, or API keys are committed to this repository.
-- Passwords are salted and hashed with `bcryptjs`.
-- Protected routes validate JWT tokens and enforce ownership / host permissions server-side.
-- Order totals and sale pricing are verified on the server before saving orders.
+## Security & Performance Highlights
+- **Zero Committed Secrets:** No `.env` files, database URIs, JWT secrets, or API keys are committed.
+- **Hardened Auth & API:** `Argon2id` password hashing (with automatic legacy `bcryptjs` upgrade on login), `HttpOnly` / `SameSite` (`Secure` in production) session cookies with `Bearer` fallback, server-side RBAC, `Helmet` security headers, multi-tier `express-rate-limit`, and Express 5-safe NoSQL input sanitization.
+- **Server-Authoritative Commerce:** Order totals, dynamic pricing, seller applications (`SLR-XXXXXX`), and support tickets (`SUP-XXXXXX`) are validated and persisted on the backend.
+- **Speed & UX Polish:** Brotli/gzip compression, Redis-ready TTL caching, batched DB lookups (no N+1), pagination, optimized `.webp` imagery, lazy loading, debounced search with request cancellation, optimistic UI with rollback, and smooth reduced-motion-safe route transitions.
 
 ---
 

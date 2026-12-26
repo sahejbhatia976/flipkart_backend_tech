@@ -24,39 +24,39 @@ const FOOTER_COLUMNS = [
   {
     heading: 'ABOUT',
     links: [
-      { label: 'Contact Us', msg: '24x7 concierge support available at support@flipkart.com' },
-      { label: 'About Us', msg: 'Flipkart — Next-generation Indian marketplace for curated tech, beauty & home' },
-      { label: 'Careers', msg: 'Explore engineering, AI & commerce roles at Flipkart Careers' },
-      { label: 'Flipkart Stories', msg: 'Inspiring seller & creator journeys across India' },
-      { label: 'Corporate Information', msg: 'Flipkart Internet Private Limited · Bengaluru' },
+      { label: 'Contact Us', to: '/info/contact-us' },
+      { label: 'About Us', to: '/info/about-us' },
+      { label: 'Careers', to: '/info/careers' },
+      { label: 'Flipkart Stories', to: '/info/stories' },
+      { label: 'Corporate Information', to: '/info/corporate' },
     ],
   },
   {
     heading: 'GROUP COMPANIES',
     links: [
-      { label: 'Myntra', msg: 'Fashion & lifestyle flagship by Flipkart Group' },
-      { label: 'Cleartrip', msg: 'Flights, stays & curated travel bookings' },
-      { label: 'Shopsy', msg: 'Value-first social commerce across India' },
+      { label: 'Myntra', to: '/info/myntra' },
+      { label: 'Cleartrip', to: '/info/cleartrip' },
+      { label: 'Shopsy', to: '/info/shopsy' },
     ],
   },
   {
     heading: 'HELP & SUPPORT',
     links: [
-      { label: 'Payments', msg: 'Supports Cards, UPI, Net Banking & Cash on Delivery' },
-      { label: 'Express Shipping', msg: 'Free express doorstep delivery on eligible orders' },
-      { label: 'Cancellation & Returns', msg: '7-day instant replacement right from Orders' },
-      { label: 'FAQ', msg: 'Answers on tracking, refunds & warranty claims' },
+      { label: 'Payments', to: '/info/payments' },
+      { label: 'Express Shipping', to: '/info/shipping' },
+      { label: 'Cancellation & Returns', to: '/info/returns' },
+      { label: 'FAQ', to: '/info/faq' },
     ],
   },
   {
     heading: 'CONSUMER POLICY',
     links: [
-      { label: 'Terms Of Use', msg: 'Standard marketplace buyer protection terms apply' },
-      { label: 'Security', msg: 'End-to-end encrypted checkout & account security' },
-      { label: 'Privacy', msg: 'Your personal and order details stay protected' },
-      { label: 'Sitemap', category: 'all' },
-      { label: 'Grievance Redressal', msg: 'Officer contact: 044-45614700' },
-      { label: 'EPR Compliance', msg: 'Certified e-waste & green packaging recycling' },
+      { label: 'Terms Of Use', to: '/info/terms' },
+      { label: 'Security', to: '/info/security' },
+      { label: 'Privacy', to: '/info/privacy' },
+      { label: 'Sitemap', to: '/info/sitemap' },
+      { label: 'Grievance Redressal', to: '/info/grievance' },
+      { label: 'EPR Compliance', to: '/info/epr' },
     ],
   },
 ];
@@ -180,12 +180,6 @@ export function Footer() {
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [alertEmail, setAlertEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
-
-  function handleLinkClick(link) {
-    if (link.msg) {
-      showToast(link.msg, 'info');
-    }
-  }
 
   function handleAlertSubmit(e) {
     e.preventDefault();
@@ -374,22 +368,12 @@ export function Footer() {
                 <ul className="space-y-2">
                   {col.links.map((link) => (
                     <li key={link.label}>
-                      {link.category ? (
-                        <Link
-                          to={`/category/${link.category}`}
-                          className="text-left text-slate-300 hover:text-white hover:translate-x-0.5 font-medium transition-all inline-block"
-                        >
-                          {link.label}
-                        </Link>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => handleLinkClick(link)}
-                          className="text-left text-slate-300 hover:text-white hover:translate-x-0.5 font-medium transition-all"
-                        >
-                          {link.label}
-                        </button>
-                      )}
+                      <Link
+                        to={link.to}
+                        className="text-left text-slate-300 hover:text-white hover:translate-x-0.5 font-medium transition-all inline-block"
+                      >
+                        {link.label}
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -456,38 +440,34 @@ export function Footer() {
         <div className="relative z-10 border-t border-white/10 bg-black/25">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-xs">
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 text-slate-200 font-medium">
-              <button
-                type="button"
-                onClick={() => showToast('Seller registration opens soon', 'info')}
+              <Link
+                to="/sell"
                 className="inline-flex items-center gap-1.5 hover:text-white"
               >
                 <Briefcase className="w-3.5 h-3.5 text-[#FFE500]" aria-hidden="true" />
                 <span>Become a Seller</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => showToast('Promote your brand with Flipkart Ads', 'info')}
+              </Link>
+              <Link
+                to="/info/advertise"
                 className="inline-flex items-center gap-1.5 hover:text-white"
               >
                 <Megaphone className="w-3.5 h-3.5 text-[#FFE500]" aria-hidden="true" />
                 <span>Advertise</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => showToast('Digital Gift Cards available soon', 'info')}
+              </Link>
+              <Link
+                to="/info/gift-cards"
                 className="inline-flex items-center gap-1.5 hover:text-white"
               >
                 <Gift className="w-3.5 h-3.5 text-[#FFE500]" aria-hidden="true" />
                 <span>Gift Cards</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => showToast('24x7 Help Center ready to assist you', 'info')}
+              </Link>
+              <Link
+                to="/support"
                 className="inline-flex items-center gap-1.5 hover:text-white"
               >
                 <HelpCircle className="w-3.5 h-3.5 text-[#FFE500]" aria-hidden="true" />
                 <span>Help Center</span>
-              </button>
+              </Link>
               <span className="text-slate-400">© 2007-2026 Flipkart.com</span>
             </div>
 

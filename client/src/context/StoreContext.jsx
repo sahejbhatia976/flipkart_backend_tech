@@ -349,6 +349,7 @@ export function StoreProvider({ children }) {
   }, [showToast, syncGuestCartToServer]);
 
   const logout = useCallback(() => {
+    api.logout().catch(() => {});
     localStorage.removeItem(TOKEN_KEY);
     setToken('');
     setUser(null);

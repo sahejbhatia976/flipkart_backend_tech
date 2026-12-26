@@ -3,6 +3,7 @@ const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080').repla
 async function request(path, { method = 'GET', body, token, signal } = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -39,6 +40,7 @@ export const api = {
 
   signup: (payload) => request('/auth/signup', { method: 'POST', body: payload }),
   login: (payload) => request('/auth/login', { method: 'POST', body: payload }),
+  logout: () => request('/auth/logout', { method: 'POST' }),
   me: (token) => request('/auth/me', { token }),
 
   getCart: (token) => request('/cart', { token }),
@@ -113,4 +115,9 @@ export const api = {
     request('/profile/fit', { method: 'PUT', body: payload, token }),
   deleteFitProfile: (token) =>
     request('/profile/fit', { method: 'DELETE', token }),
+
+  submitSellerApplication: (payload) =>
+    request('/seller/applications', { method: 'POST', body: payload }),
+  submitSupportTicket: (payload) =>
+    request('/support/tickets', { method: 'POST', body: payload }),
 };

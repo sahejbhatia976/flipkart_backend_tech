@@ -6,6 +6,9 @@ const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
 const compression = require("compression");
+const helmet = require("helmet");
+const cookieParser = require("cookie-parser");
+const { rateLimit } = require("express-rate-limit");
 const { Server } = require("socket.io");
 
 const { router: authRoutes } = require("./auth");
@@ -14,17 +17,28 @@ const { router: orderRoutes } = require("./orders");
 const { router: reviewRoutes } = require("./reviews");
 const { router: groupCartRoutes } = require("./groupCart");
 const { router: profileFitRoutes } = require("./profileFit");
+const { router: siteFormRoutes } = require("./siteForms");
 const { attachDynamicPricing, getActiveFestivalId, getFlashWindow } = require("./pricing");
 const { initCache, getBackendName, cacheGet, cacheSet } = require("./cache");
 
 const app = express();
 const PORT = Number(process.env.PORT) || 8080;
+
+// Required behind Render/reverse proxies so rate-limiter IP checks and Secure cookies work correctly
+app.set("trust proxy", 1);
+
 const allowedOrigins = process.env.CLIENT_ORIGIN
   ? process.env.CLIENT_ORIGIN.split(",")
       .map((s) => s.trim().replace(/\/$/, ""))
       .filter(Boolean)
   : true;
 
+// Security headers (cross-origin resource policy allows Vercel frontend to read Render API assets)
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 // Brotli (when Accept-Encoding includes br) with gzip/deflate fallback
 app.use(compression({ threshold: 1024 }));
 app.use(
@@ -34,7 +48,87 @@ app.use(
     exposedHeaders: ["X-Total-Count", "X-Page", "X-Limit", "X-Total-Pages", "X-Cache"],
   })
 );
-app.use(express.json());
+app.use(cookieParser());
+app.use(express.json({ limit: "256kb" }));
+
+// Express 5-safe NoSQL injection sanitizer: strip $-prefixed / dotted keys from request bodies
+// and reject object-injected query operators (e.g. ?q[$ne]=1) with 400.
+function stripUnsafeKeys(value) {
+  if (Array.isArray(value)) {
+    return value.map(stripUnsafeKeys);
+  }
+  if (value && typeof value === "object") {
+    const clean = {};
+    for (const key of Object.keys(value)) {
+      if (key.startsWith("$") || key.includes(".") || key === "__proto__" || key === "constructor") {
+        continue;
+      }
+      clean[key] = stripUnsafeKeys(value[key]);
+    }
+    return clean;
+  }
+  return value;
+}
+
+function hasUnsafeQueryOperators(obj) {
+  if (!obj || typeof obj !== "object") return false;
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    // Express 5 uses simple query parsing, so ?q[$ne]=1 arrives as literal key "q[$ne]"
+    if (key.startsWith("$") || key.includes(".") || key.includes("$") || /\[.*\]/.test(key)) {
+      return true;
+    }
+    if (val && typeof val === "object" && !Array.isArray(val)) return true;
+    if (Array.isArray(val) && val.some((item) => item && typeof item === "object")) return true;
+  }
+  return false;
+}
+
+app.use((req, res, next) => {
+  if (req.body && typeof req.body === "object") {
+    req.body = stripUnsafeKeys(req.body);
+  }
+  if (hasUnsafeQueryOperators(req.query)) {
+    return res.status(400).json({ error: "Invalid query parameters" });
+  }
+  return next();
+});
+
+// Rate limiting: stricter on auth, moderate on writes, generous on general reads
+const generalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 200,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (req) => req.path === "/health",
+  message: { error: "Too many requests. Please slow down and try again." },
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  message: { error: "Too many authentication attempts. Please wait 15 minutes and try again." },
+});
+
+const writeLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: (req) =>
+    req.method === "GET" ||
+    req.method === "HEAD" ||
+    req.method === "OPTIONS" ||
+    req.path === "/auth/login" ||
+    req.path === "/auth/signup",
+  message: { error: "Too many write requests. Please try again shortly." },
+});
+
+app.use(generalLimiter);
+app.use(["/auth/login", "/auth/signup"], authLimiter);
+app.use(writeLimiter);
 
 const productSchema = new mongoose.Schema(
   {
@@ -70,6 +164,7 @@ app.use(orderRoutes);
 app.use(reviewRoutes);
 app.use(groupCartRoutes);
 app.use(profileFitRoutes);
+app.use(siteFormRoutes);
 
 // Live server-authoritative sale & flash-window status
 app.get("/pricing/status", (req, res) => {
@@ -302,6 +397,9 @@ async function startServer() {
   }
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is missing. Copy .env.example to .env and configure it.");
+  }
+  if (process.env.NODE_ENV === "production" && process.env.JWT_SECRET.length < 24) {
+    console.warn("Security warning: JWT_SECRET is shorter than 24 characters — use a longer random secret in production.");
   }
 
   // On some Windows setups, Node's c-ares DNS defaults to 127.0.0.1 and refuses SRV lookups.
