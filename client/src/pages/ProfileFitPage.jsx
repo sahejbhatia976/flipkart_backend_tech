@@ -500,6 +500,8 @@ export function ProfileFitPage() {
                   <img
                     src={product.thumbnail}
                     alt={product.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-16 h-16 rounded-xl bg-slate-50 object-contain p-1.5 shrink-0"
                   />
 

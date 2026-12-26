@@ -15,10 +15,10 @@ const BASE_PRODUCTS = [
     stock: 94,
     brand: "Apple",
     category: "smartphones",
-    thumbnail: "/images/phones/iphone-9.jpg",
+    thumbnail: "/images/phones/iphone-9.webp",
     images: [
-      "/images/phones/iphone-9.jpg",
-      "/images/phones/iphone-13-pro.jpg",
+      "/images/phones/iphone-9.webp",
+      "/images/phones/iphone-13-pro.webp",
     ],
   },
   {
@@ -30,9 +30,9 @@ const BASE_PRODUCTS = [
     stock: 52,
     brand: "Samsung",
     category: "smartphones",
-    thumbnail: "/images/phones/galaxy-s22.jpg",
+    thumbnail: "/images/phones/galaxy-s22.webp",
     images: [
-      "/images/phones/galaxy-s22.jpg",
+      "/images/phones/galaxy-s22.webp",
     ],
   },
   {
@@ -44,9 +44,9 @@ const BASE_PRODUCTS = [
     stock: 63,
     brand: "Google",
     category: "smartphones",
-    thumbnail: "/images/phones/pixel-7.jpg",
+    thumbnail: "/images/phones/pixel-7.webp",
     images: [
-      "/images/phones/pixel-7.jpg",
+      "/images/phones/pixel-7.webp",
     ],
   },
   {
@@ -58,10 +58,10 @@ const BASE_PRODUCTS = [
     stock: 38,
     brand: "Apple",
     category: "smartphones",
-    thumbnail: "/images/phones/iphone-13-pro.jpg",
+    thumbnail: "/images/phones/iphone-13-pro.webp",
     images: [
-      "/images/phones/iphone-13-pro.jpg",
-      "/images/phones/iphone-9.jpg",
+      "/images/phones/iphone-13-pro.webp",
+      "/images/phones/iphone-9.webp",
     ],
   },
   {
@@ -73,9 +73,9 @@ const BASE_PRODUCTS = [
     stock: 74,
     brand: "Realme",
     category: "smartphones",
-    thumbnail: "/images/phones/realme-xt.jpg",
+    thumbnail: "/images/phones/realme-xt.webp",
     images: [
-      "/images/phones/realme-xt.jpg",
+      "/images/phones/realme-xt.webp",
     ],
   },
 ];

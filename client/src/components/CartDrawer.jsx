@@ -81,6 +81,8 @@ export function CartDrawer({ open, onClose, onCheckout, onOpenAuth }) {
                 <img
                   src={product.thumbnail}
                   alt={product.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-20 h-20 rounded-lg object-contain bg-white border border-slate-200 p-1.5 shrink-0"
                 />
 

@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const express = require("express");
 const { authenticateJWT, User } = require("./auth");
 const { Order } = require("./orders");
+const { cacheClearProducts } = require("./cache");
 
 const router = express.Router();
 
@@ -41,6 +42,7 @@ async function computeSummaryAndSync(productId, syncProductRating = false) {
     const Product = mongoose.models.Product;
     if (Product) {
       await Product.findByIdAndUpdate(productId, { $set: { rating: averageRating } });
+      await cacheClearProducts();
     }
   }
 

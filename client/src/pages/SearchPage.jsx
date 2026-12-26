@@ -1,30 +1,58 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ChevronRight, PackageSearch, Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PackageSearch, Search } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useDebounce } from '../hooks/useDebounce';
 import { ProductCard } from '../components/ProductCard';
+import { api } from '../lib/api';
 import { formatCategoryLabel, getDiscountedPrice } from '../lib/format';
 
 export function SearchPage({ compareItems, onToggleCompare }) {
   const [params] = useSearchParams();
   const query = (params.get('q') || '').trim();
+  const debouncedQuery = useDebounce(query, 300);
   const { products, categories, addToCart, activeFestival } = useStore();
   const [sortBy, setSortBy] = useState('featured');
+  const [remoteResults, setRemoteResults] = useState(null);
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 12;
+
+  useEffect(() => {
+    setPage(1);
+    if (!debouncedQuery) {
+      setRemoteResults(null);
+      return;
+    }
+    const controller = new AbortController();
+    api
+      .searchProducts(debouncedQuery, { limit: 100, signal: controller.signal })
+      .then((list) => {
+        if (!controller.signal.aborted && Array.isArray(list)) {
+          setRemoteResults(list);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') setRemoteResults(null);
+      });
+    return () => controller.abort();
+  }, [debouncedQuery]);
 
   const results = useMemo(() => {
     const q = query.toLowerCase();
-    return products
-      .filter((p) => {
-        if (!q) return true;
-        return (
-          p.title?.toLowerCase().includes(q) ||
-          p.brand?.toLowerCase().includes(q) ||
-          p.category?.toLowerCase().includes(q) ||
-          p.description?.toLowerCase().includes(q)
-        );
-      })
-      .sort((a, b) => {
+    const base =
+      remoteResults !== null && query === debouncedQuery
+        ? remoteResults
+        : products.filter((p) => {
+            if (!q) return true;
+            return (
+              p.title?.toLowerCase().includes(q) ||
+              p.brand?.toLowerCase().includes(q) ||
+              p.category?.toLowerCase().includes(q) ||
+              p.description?.toLowerCase().includes(q)
+            );
+          });
+    return [...base].sort((a, b) => {
         if (sortBy === 'price-asc') {
           return (a.pricing?.finalPrice ?? getDiscountedPrice(a.price, a.discountPercentage)) - (b.pricing?.finalPrice ?? getDiscountedPrice(b.price, b.discountPercentage));
         }
@@ -34,7 +62,14 @@ export function SearchPage({ compareItems, onToggleCompare }) {
         if (sortBy === 'rating') return (b.rating ?? 0) - (a.rating ?? 0);
         return 0;
       });
-  }, [products, query, sortBy]);
+  }, [products, remoteResults, query, debouncedQuery, sortBy]);
+
+  const totalPages = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedResults = useMemo(
+    () => results.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [results, safePage]
+  );
 
   return (
     <motion.div
@@ -108,7 +143,7 @@ export function SearchPage({ compareItems, onToggleCompare }) {
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-          {results.map((product) => (
+          {paginatedResults.map((product) => (
             <ProductCard
               key={product._id}
               product={product}
@@ -118,6 +153,61 @@ export function SearchPage({ compareItems, onToggleCompare }) {
             />
           ))}
         </div>
+      )}
+
+      {totalPages > 1 && (
+        <nav
+          aria-label="Search pagination"
+          className="flex flex-wrap items-center justify-center gap-2 pt-2"
+        >
+          <button
+            type="button"
+            disabled={safePage <= 1}
+            onClick={() => {
+              setPage((p) => Math.max(1, p - 1));
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 disabled:opacity-40 hover:bg-slate-50 transition-colors"
+          >
+            <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            Prev
+          </button>
+          {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
+            <button
+              key={num}
+              type="button"
+              aria-current={num === safePage ? 'page' : undefined}
+              onClick={() => {
+                setPage(num);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              style={
+                num === safePage
+                  ? { backgroundColor: activeFestival.primary, borderColor: activeFestival.primary }
+                  : undefined
+              }
+              className={`h-9 min-w-9 px-2.5 rounded-lg border text-xs font-bold transition-colors ${
+                num === safePage
+                  ? 'text-white shadow-xs'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {num}
+            </button>
+          ))}
+          <button
+            type="button"
+            disabled={safePage >= totalPages}
+            onClick={() => {
+              setPage((p) => Math.min(totalPages, p + 1));
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 disabled:opacity-40 hover:bg-slate-50 transition-colors"
+          >
+            Next
+            <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </nav>
       )}
     </motion.div>
   );

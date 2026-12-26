@@ -117,6 +117,8 @@ export function CompareModal({ open, items, onClose, onRemoveItem, onClearAll, o
                     <img
                       src={item.thumbnail || item.images?.[0]}
                       alt={item.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-contain"
                     />
                   </div>

@@ -354,6 +354,8 @@ export function ComparePage({ compareItems, setCompareItems }) {
             <img
               src={overallWinner.thumbnail}
               alt={overallWinner.title}
+              loading="lazy"
+              decoding="async"
               className="w-16 h-16 rounded-xl bg-slate-50 border border-slate-200 object-contain p-1.5 shrink-0"
             />
             <div>
@@ -475,6 +477,8 @@ export function ComparePage({ compareItems, setCompareItems }) {
                         <img
                           src={item.thumbnail}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                         />
                       </div>
@@ -620,6 +624,8 @@ export function ComparePage({ compareItems, setCompareItems }) {
                   <img
                     src={p.thumbnail}
                     alt={p.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-12 h-12 rounded-lg bg-slate-50 object-contain p-1 shrink-0"
                   />
                   <div className="flex-1 min-w-0">

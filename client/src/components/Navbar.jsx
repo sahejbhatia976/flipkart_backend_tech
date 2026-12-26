@@ -27,6 +27,8 @@ import {
   X,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { useDebounce } from '../hooks/useDebounce';
+import { api } from '../lib/api';
 import { SELECTABLE_FESTIVAL_LIST } from '../lib/festivalCalendar';
 import { CURRENCIES, LANGUAGES } from '../lib/i18n';
 
@@ -66,13 +68,19 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
     activeCurrency,
     detectedLocale,
     activeGroupCode,
+    formatPrice,
     t,
   } = useStore();
   const navigate = useNavigate();
   const [searchInput, setSearchInput] = useState('');
+  const debouncedSearch = useDebounce(searchInput.trim(), 300);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchSuggestions, setSearchSuggestions] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [festivalMenuOpen, setFestivalMenuOpen] = useState(false);
   const [regionOpen, setRegionOpen] = useState(false);
+  const searchRef = useRef(null);
   const moreRef = useRef(null);
   const festivalRef = useRef(null);
   const regionRef = useRef(null);
@@ -80,6 +88,7 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
 
   useEffect(() => {
     function handleOutside(e) {
+      if (searchRef.current && !searchRef.current.contains(e.target)) setSearchOpen(false);
       if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false);
       if (festivalRef.current && !festivalRef.current.contains(e.target)) setFestivalMenuOpen(false);
       if (regionRef.current && !regionRef.current.contains(e.target)) setRegionOpen(false);
@@ -88,9 +97,38 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
+  useEffect(() => {
+    if (debouncedSearch.length < 2) {
+      setSearchSuggestions([]);
+      setSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSearchLoading(true);
+    api
+      .searchProducts(debouncedSearch, { limit: 5, signal: controller.signal })
+      .then((list) => {
+        if (!controller.signal.aborted) {
+          setSearchSuggestions(Array.isArray(list) ? list : []);
+        }
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          setSearchSuggestions([]);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSearchLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [debouncedSearch]);
+
   function handleSearchSubmit(e) {
     e.preventDefault();
     const trimmed = searchInput.trim();
+    setSearchOpen(false);
     if (!trimmed) {
       navigate('/category/all');
       return;
@@ -348,8 +386,9 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
           </div>
         </Link>
 
-        {/* Search Form */}
+        {/* Search Form with Debounced Live Suggestions */}
         <form
+          ref={searchRef}
           onSubmit={handleSearchSubmit}
           className="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 max-w-2xl relative"
         >
@@ -365,19 +404,91 @@ export function Navbar({ onOpenCart, onOpenAuth, onOpenOrders }) {
             id="store-search"
             type="search"
             value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
+            onFocus={() => setSearchOpen(true)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSearchOpen(false);
+            }}
+            onChange={(e) => {
+              setSearchInput(e.target.value);
+              setSearchOpen(true);
+            }}
             placeholder={t('searchPlaceholder')}
+            autoComplete="off"
             className="w-full h-10 pl-10 pr-10 rounded-lg bg-slate-100/90 text-slate-900 placeholder:text-slate-500 text-sm font-medium border border-slate-200 focus:bg-white focus:border-[var(--theme-primary)] focus:outline-none transition-colors"
           />
           {searchInput && (
             <button
               type="button"
-              onClick={() => setSearchInput('')}
+              onClick={() => {
+                setSearchInput('');
+                setSearchSuggestions([]);
+              }}
               aria-label="Clear search"
               className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-200/70"
             >
               <X className="w-4 h-4" />
             </button>
+          )}
+          {searchOpen && debouncedSearch.length >= 2 && (
+            <div
+              role="listbox"
+              aria-label="Search suggestions"
+              className="absolute left-0 right-0 top-11 z-50 bg-white rounded-xl border border-slate-200 shadow-xl overflow-hidden"
+            >
+              {searchLoading ? (
+                <div className="px-4 py-3 space-y-2.5">
+                  {[0, 1, 2].map((i) => (
+                    <div key={i} className="flex items-center gap-3 animate-pulse">
+                      <div className="w-9 h-9 rounded-lg bg-slate-200 shrink-0" />
+                      <div className="flex-1 space-y-1.5">
+                        <div className="h-3 bg-slate-200 rounded w-2/3" />
+                        <div className="h-2.5 bg-slate-100 rounded w-1/3" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : searchSuggestions.length === 0 ? (
+                <p className="px-4 py-3 text-xs font-semibold text-slate-500">
+                  No instant matches for &quot;{debouncedSearch}&quot;
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {searchSuggestions.map((item) => (
+                    <li key={item._id}>
+                      <Link
+                        to={`/product/${item._id}`}
+                        onClick={() => setSearchOpen(false)}
+                        className="flex items-center gap-3 px-3.5 py-2.5 hover:bg-slate-50 transition-colors"
+                      >
+                        <img
+                          src={item.thumbnail || item.images?.[0]}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="w-9 h-9 rounded-lg bg-slate-50 border border-slate-100 object-contain p-0.5 shrink-0"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs font-bold text-slate-900 truncate">{item.title}</p>
+                          <p className="text-[11px] text-slate-500 truncate">{item.brand}</p>
+                        </div>
+                        <span className="text-xs font-extrabold text-slate-900 shrink-0">
+                          {formatPrice(item.pricing?.finalPrice ?? item.price)}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    <button
+                      type="submit"
+                      style={{ color: activeFestival.primary }}
+                      className="w-full px-4 py-2 text-xs font-bold text-center hover:bg-slate-50 transition-colors"
+                    >
+                      View all results for &quot;{searchInput.trim()}&quot; →
+                    </button>
+                  </li>
+                </ul>
+              )}
+            </div>
           )}
         </form>
 

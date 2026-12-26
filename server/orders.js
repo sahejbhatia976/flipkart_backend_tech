@@ -116,6 +116,20 @@ router.post("/orders", authenticateJWT, async (req, res) => {
     const nowMs = Date.now();
     const Product = mongoose.models.Product;
 
+    // Batch product lookup in a single $in query to avoid N+1 database round-trips
+    const validProductIds = [
+      ...new Set(
+        items
+          .map((item) => (typeof item?.productId === "string" ? item.productId.trim() : ""))
+          .filter((id) => Product && mongoose.isValidObjectId(id))
+      ),
+    ];
+    const productDocs =
+      validProductIds.length > 0
+        ? await Product.find({ _id: { $in: validProductIds } }).lean()
+        : [];
+    const productMap = new Map(productDocs.map((doc) => [String(doc._id), doc]));
+
     for (const item of items) {
       const qty = Number(item?.quantity);
       if (
@@ -133,7 +147,7 @@ router.post("/orders", authenticateJWT, async (req, res) => {
       let authoritativeThumb = typeof item?.thumbnail === "string" ? item.thumbnail : "";
 
       if (Product && mongoose.isValidObjectId(productId)) {
-        const dbProduct = await Product.findById(productId).lean();
+        const dbProduct = productMap.get(productId);
         if (!dbProduct) {
           return res.status(404).json({ success: false, message: `Product ${productId} not found` });
         }

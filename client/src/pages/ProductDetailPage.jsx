@@ -167,7 +167,13 @@ export function ProductDetailPage({ onBuyNow, onOpenAuth, compareItems, onToggle
                     i === selectedImageIdx ? 'shadow-sm' : 'border-slate-200 opacity-75 hover:opacity-100'
                   }`}
                 >
-                  <img src={img} alt="" className="w-full h-full object-contain" />
+                  <img
+                    src={img}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-contain"
+                  />
                 </button>
               ))}
             </div>

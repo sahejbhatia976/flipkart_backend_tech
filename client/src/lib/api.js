@@ -1,6 +1,6 @@
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8080').replace(/\/$/, '');
 
-async function request(path, { method = 'GET', body, token } = {}) {
+async function request(path, { method = 'GET', body, token, signal } = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
     method,
     headers: {
@@ -8,6 +8,7 @@ async function request(path, { method = 'GET', body, token } = {}) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    ...(signal ? { signal } : {}),
   });
 
   const data = await res.json().catch(() => ({}));
@@ -19,9 +20,22 @@ async function request(path, { method = 'GET', body, token } = {}) {
 
 export const api = {
   health: () => request('/health'),
-  getProducts: () => request('/products'),
+  getProducts: ({ page, limit, category, q, signal } = {}) => {
+    const params = new URLSearchParams();
+    if (page) params.set('page', String(page));
+    if (limit) params.set('limit', String(limit));
+    if (category) params.set('category', category);
+    if (q) params.set('q', q);
+    const qs = params.toString();
+    return request(`/products${qs ? `?${qs}` : ''}`, { signal });
+  },
+  searchProducts: (query, { page = 1, limit = 5, signal } = {}) =>
+    request(
+      `/products?q=${encodeURIComponent(query)}&page=${encodeURIComponent(page)}&limit=${encodeURIComponent(limit)}`,
+      { signal }
+    ),
   getCategories: () => request('/categories'),
-  getProduct: (id) => request(`/product/${id}`),
+  getProduct: (id, { signal } = {}) => request(`/product/${id}`, { signal }),
 
   signup: (payload) => request('/auth/signup', { method: 'POST', body: payload }),
   login: (payload) => request('/auth/login', { method: 'POST', body: payload }),

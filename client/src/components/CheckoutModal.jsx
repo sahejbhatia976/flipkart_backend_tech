@@ -250,6 +250,8 @@ export function CheckoutModal({ open, items, totalAmount, onClose, onOrderComple
                   <img
                     src={item.product.thumbnail || item.product.images?.[0]}
                     alt={item.product.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-10 h-10 rounded-lg bg-white border border-slate-200 object-contain p-1 shrink-0"
                   />
                   <div className="flex-1 min-w-0">

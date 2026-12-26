@@ -179,6 +179,8 @@ function StorefrontShell() {
                 key={item._id}
                 src={item.thumbnail || item.images?.[0]}
                 alt={item.title}
+                loading="lazy"
+                decoding="async"
                 className="w-9 h-9 rounded-full bg-white object-contain p-1 border-2 border-slate-900"
               />
             ))}

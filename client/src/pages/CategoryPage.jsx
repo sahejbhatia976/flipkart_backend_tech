@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
+  ChevronLeft,
   ChevronRight,
   LayoutGrid,
   List,
@@ -127,6 +128,19 @@ export function CategoryPage({ compareItems, onToggleCompare }) {
       });
   }, [baseProducts, selectedBrands, maxPrice, priceCeiling, minRating, minDiscount, inStockOnly, sortBy]);
 
+  const PAGE_SIZE = 12;
+  const [page, setPage] = useState(1);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedItems = useMemo(
+    () => filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE),
+    [filtered, safePage]
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [slug, sortBy, minRating, minDiscount, inStockOnly, selectedBrands.length, maxPrice]);
+
   function resetFilters() {
     setSelectedBrands([]);
     setMaxPrice(2000);
@@ -134,6 +148,7 @@ export function CategoryPage({ compareItems, onToggleCompare }) {
     setMinDiscount(0);
     setInStockOnly(false);
     setSortBy('featured');
+    setPage(1);
   }
 
   function toggleBrand(brand) {
@@ -537,7 +552,7 @@ export function CategoryPage({ compareItems, onToggleCompare }) {
             </div>
           ) : viewMode === 'list' ? (
             <div className="space-y-3">
-              {filtered.map((product) => (
+              {paginatedItems.map((product) => (
                 <ProductCard
                   key={product._id}
                   product={product}
@@ -550,7 +565,7 @@ export function CategoryPage({ compareItems, onToggleCompare }) {
             </div>
           ) : (
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-              {filtered.map((product) => (
+              {paginatedItems.map((product) => (
                 <ProductCard
                   key={product._id}
                   product={product}
@@ -561,6 +576,61 @@ export function CategoryPage({ compareItems, onToggleCompare }) {
                 />
               ))}
             </div>
+          )}
+
+          {totalPages > 1 && (
+            <nav
+              aria-label="Category pagination"
+              className="flex flex-wrap items-center justify-center gap-2 pt-3"
+            >
+              <button
+                type="button"
+                disabled={safePage <= 1}
+                onClick={() => {
+                  setPage((p) => Math.max(1, p - 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 disabled:opacity-40 hover:bg-slate-50 transition-colors"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                Prev
+              </button>
+              {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((num) => (
+                <button
+                  key={num}
+                  type="button"
+                  aria-current={num === safePage ? 'page' : undefined}
+                  onClick={() => {
+                    setPage(num);
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  style={
+                    num === safePage
+                      ? { backgroundColor: activeFestival.primary, borderColor: activeFestival.primary }
+                      : undefined
+                  }
+                  className={`h-9 min-w-9 px-2.5 rounded-lg border text-xs font-bold transition-colors ${
+                    num === safePage
+                      ? 'text-white shadow-xs'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {num}
+                </button>
+              ))}
+              <button
+                type="button"
+                disabled={safePage >= totalPages}
+                onClick={() => {
+                  setPage((p) => Math.min(totalPages, p + 1));
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="h-9 px-3 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-700 inline-flex items-center gap-1 disabled:opacity-40 hover:bg-slate-50 transition-colors"
+              >
+                Next
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </nav>
           )}
         </div>
       </div>

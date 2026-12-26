@@ -263,8 +263,10 @@ export function OrdersModal({ open, onClose }) {
                     {order.items.map((item, i) => (
                       <div key={item.productId + i} className="flex items-center gap-3 text-sm">
                         <img
-                          src={item.thumbnail || '/images/phones/iphone-13-pro.jpg'}
+                          src={item.thumbnail || '/images/phones/iphone-13-pro.webp'}
                           alt={item.title}
+                          loading="lazy"
+                          decoding="async"
                           className="w-12 h-12 rounded-xl bg-slate-50 border border-slate-200 object-contain p-1 shrink-0"
                         />
                         <div className="flex-1 min-w-0">
