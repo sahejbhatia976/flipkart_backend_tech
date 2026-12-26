@@ -2,7 +2,8 @@
 
 A modern, multi-page reimagining of Flipkart built on the **MERN Stack** (MongoDB, Express 5, React 19, Node.js) with **real-time WebSockets (Socket.IO)**, dynamic seasonal theming, multi-language & multi-currency localization, and three original shopping experiences: **Real-Time Group Shopping**, **Profile Fit Matcher**, and a **Product Comparison Studio**.
 
-> **Live Demo:** _Coming soon — deployment in progress (Vercel frontend + Render API + MongoDB Atlas)._
+> **Live Demo:** [flipkart-reinvented.vercel.app](https://flipkart-reinvented.vercel.app)  
+> **Backend API Health:** [flipkart-mern-api.onrender.com/health](https://flipkart-mern-api.onrender.com/health) *(Render free tier sleeps after 15 min idle — first load may take ~30–60s to wake up.)*
 
 ---
 
